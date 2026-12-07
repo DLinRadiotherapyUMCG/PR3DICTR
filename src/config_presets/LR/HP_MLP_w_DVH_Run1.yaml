@@ -1,0 +1,64 @@
+general:
+  experiment_name: "DL_PLR_MLP_w_DVH_Run1" # 'DL-PLR-A1_ResNet-Run1_test'
+  testMode: False
+
+paths:
+  results: "/scratch/hb-LungModeling/Results/LR_DL_HP_tuning/"
+
+columns:
+  labels: ['LR']
+  
+  clinical_features: ["Gender", "Age", "Chemo", "Pulmonaire_Comorb",
+                      "T_Stage_T2","T_Stage_T3","T_Stage_T4",	
+                      "N_Stage_N1", "N_Stage_N2","N_Stage_N3",	
+                      "PerformanceScore_WHO_sc_1","PerformanceScore_WHO_sc_2","PerformanceScore_WHO_sc_3",	
+                      "SmokingCat_Former smoker < 3 months",	"SmokingCat_Former smoker >= 3 months",	"SmokingCat_Never",	
+                      "Morphology_Group_Large cell carcinoma", "Morphology_Group_Neuroendocrine carcinoma", "Morphology_Group_NSCLC NOS",	
+                      "Morphology_Group_Other / unspecified",	"Morphology_Group_Squamous cell carcinoma",
+
+                      "GTV_Dmean", "GTV_Volume_Liter","GTV_D2", "GTV_D50", "GTV_D95",
+                      "GTV_V5", "GTV_V10", "GTV_V15", "GTV_V20", "GTV_V25", "GTV_V30",
+                      "GTV_V35", "GTV_V40", "GTV_V45", "GTV_V50", "GTV_V55", "GTV_V60",
+
+                      "ITV_Dmean", "ITV_Volume_Liter","ITV_D2", "ITV_D50", "ITV_D95",
+                      "ITV_V5", "ITV_V10", "ITV_V15", "ITV_V20", "ITV_V25", "ITV_V30",
+                      "ITV_V35", "ITV_V40", "ITV_V45", "ITV_V50", "ITV_V55", "ITV_V60",
+
+                      "Heart_Dmean", "Heart_Volume_Liter", "Heart_D2", "Heart_D50", "Heart_D95",
+                      "Heart_V5", "Heart_V10", "Heart_V15", "Heart_V20", "Heart_V25", "Heart_V30",
+                      "Heart_V35", "Heart_V40", "Heart_V45", "Heart_V50", "Heart_V55", "Heart_V60",
+
+                      "LungsMinusGTV_Dmean", "LungsMinusGTV_Volume_Liter",
+                      "LungsMinusGTV_D2", "LungsMinusGTV_D50", "LungsMinusGTV_D95",
+                      "LungsMinusGTV_V5", "LungsMinusGTV_V10", "LungsMinusGTV_V15",
+                      "LungsMinusGTV_V20", "LungsMinusGTV_V25", "LungsMinusGTV_V30",
+                      "LungsMinusGTV_V35", "LungsMinusGTV_V40", "LungsMinusGTV_V45",
+                      "LungsMinusGTV_V50", "LungsMinusGTV_V55", "LungsMinusGTV_V60"
+                      ]
+
+
+
+model:
+  model_name: "resnet"
+data:
+  image_keys: [] # NO IMAGES --> MLP
+
+
+hyperparam_tuning:
+  WandB:
+    isEnabled: True
+    API_Key: "c7f0f65fac8b7178ad7c5859ba6114775b16e694" # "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" #"wandb_v1_ZngNXgnWc0ttSWH2LMR7mUeUEKM" #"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" # Luis -  # "7ed1cc01e74dab3990ca774ff0461cdcd3ea5c1c" Roberts 
+  optuna:
+    isEnabled: True                    # perform hyperparameter tuning
+    objectives: ["val_mean_Event_C-index"]       # which metrics to optimise on (can be multi-objective)
+    objective_direction: ["maximize"]  # direction to optimise each metric in. must be the same length (and order) as objectives
+    n_trials: 200                      # number of trials to perform
+    n_startup_trials: 30               # number of random trials to perform at the start of the optuna experiment
+    kill_trial_threshold: 0.0          # kill a trial (after pruner_n_warmup_folds folds) if the mean metric value is below this threshold
+    pruner_n_warmup_folds: 3
+    set_new_seeds: True                # whether to set new seeds for each trial
+  # ----  Custom Params -------
+  # Location:= path variabele in config
+  # hyperparams:
+  #   None
+      

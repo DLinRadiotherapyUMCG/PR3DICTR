@@ -17,21 +17,25 @@ from src.evaluation.validate_on_test_set import validate_models_on_test_set
 
 
 
-def merge_DL_POS_configs(model_specific_config_path, main_config_name="main_Lung_PET_modelling_config"):
+def merge_DL_POS_configs(model_specific_config_path, main_config_name="main_Lung_PET_modelling_config_v2"):
 
     config = get_config(main_config_name)  # load the main config
     total_search_space = config['hyperparam_tuning']['hyperparams'].copy() # store a copy of the hyperparameter search space
     print("main search space: ", total_search_space)
 
-
     # get the model-specific config
     experiment_config = load_config(model_specific_config_path) # load the model-specific config from the provided path
-    model_specific_hyperparam_search_space = experiment_config['hyperparam_tuning']['hyperparams'].copy() # also a copy of this hyperparameter search space
+  
+    if 'hyperparam_tuning' not in experiment_config or 'hyperparams' not in experiment_config['hyperparam_tuning']:
+        model_specific_hyperparam_search_space = None
+    else:
+        model_specific_hyperparam_search_space = experiment_config['hyperparam_tuning']['hyperparams'].copy() # also a copy of this hyperparameter search space
     print("model-specific search space: ", model_specific_hyperparam_search_space)
     
     # merge the configs
     update_config(base=config, updates=experiment_config)    # merge the configs
-    total_search_space.update(model_specific_hyperparam_search_space) # merge the hyperparameter search spaces
+    if model_specific_hyperparam_search_space is not None:
+        total_search_space.update(model_specific_hyperparam_search_space) # merge the hyperparameter search spaces
 
     config['hyperparam_tuning']['hyperparams'] = total_search_space # update the merged hyperparameter search space 
 

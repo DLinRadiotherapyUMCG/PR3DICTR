@@ -1,0 +1,185 @@
+general:
+  experiment_name: "DL_POS_TransRP_Run_BestHP_LOMO_v2" # 'DL-PLR-A1_TransRP-Run1_test'
+  testMode: False
+
+columns:
+  labels: ['OS']
+
+
+model:
+  model_name: "TransRP"
+  output_head:
+    n_linear_layers: 1
+    n_clinical_layers: 1
+    clinical_variables_linear_units: [4]
+    linear_units: [128]
+    n_linear_layers_endpoint: 0               # number of non-shared linear layers for all endpoints
+    linear_units_endpoint: []               # size of each non-shared linear layer
+  densenet:  
+    model_depth: 121 
+  TransRP:
+    clinical_features_method: "m2"
+    vit_dim: 768                  
+    vit_depth: 8
+    vit_heads: 16
+    vit_mlp_dim: 512
+  dropout_p: 0.35
+
+training:
+  optimizer:
+    name: "Adam"             # which optimiser to use ['Adan', 'AdamW', 'SGD', 'RMSProp']
+    learning_rate: 0.000002
+
+
+data:
+  augmentation:
+    isEnabled: true
+    list:
+      flip:
+        isEnabled: True
+      random_crop:       
+        isEnabled: False
+      affine:
+        isEnabled: True
+        translate_max: 12   # pixels
+        scale_max: 0.02
+        z_scale: -0.2
+      rotate:
+        isEnabled: True
+        max: 15 # degree
+      noise:
+        isEnabled: False
+        mean: 0
+        std: 0.1
+
+
+hyperparam_tuning:
+  WandB:
+    isEnabled: True
+    API_Key: "c7f0f65fac8b7178ad7c5859ba6114775b16e694" # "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" #"wandb_v1_ZngNXgnWc0ttSWH2LMR7mUeUEKM" #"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" # Luis -  # "7ed1cc01e74dab3990ca774ff0461cdcd3ea5c1c" Roberts 
+  optuna:
+    isEnabled: False                    # perform hyperparameter tuning
+    objectives: ["val_mean_Event_C-index"]       # which metrics to optimise on (can be multi-objective)
+    objective_direction: ["maximize"]  # direction to optimise each metric in. must be the same length (and order) as objectives
+    n_trials: 2                 # number of trials to perform
+    n_startup_trials: 0               # number of random trials to perform at the start of the optuna experiment
+    kill_trial_threshold: 0.0          # kill a trial (after pruner_n_warmup_folds folds) if the mean metric value is below this threshold
+    pruner_n_warmup_folds: 3
+    set_new_seeds: True                # whether to set new seeds for each trial
+  # ----  Custom Params -------
+  # Location:= path variabele in config
+  hyperparams:
+    n_linear_layers:
+      name: 'n_linear_layers'
+      type: 'int'
+      location: ["model",'output_head','n_linear_layers']
+      min: 1
+      max: 1
+    n_clinical_layers:
+      name: 'n_clinical_layers'
+      type: 'int'
+      location: ["model",'output_head','n_clinical_layers']
+      min: 1
+      max: 1
+    Dropout_rate:
+      name: 'Dropout_rate'
+      type: 'float'
+      location: ["model",'dropout_p']
+      min: 0.35
+      max: 0.35
+
+
+    optimizer:
+      name: "Optimizer" 
+      type: 'categorical'
+      location: ["training",'optimizer','name']
+      options: ['Adam']
+    learning_rate: 
+      name: 'Learning_rate'
+      type: 'float'
+      location: ['training','optimizer','learning_rate']
+      min: 0.000002
+      max: 0.000002
+      log: True
+    
+    # TRANSRP stuff
+    densenet_depth: 
+      name: 'DenseNet_Depth'
+      type: 'categorical'
+      location: ['model','densenet','model_depth']
+      options: [121]
+    clinical_features_method:
+      name: 'clinical_features_method'
+      type: categorical
+      location: ['model','TransRP','clinical_features_method']
+      options: ['m2']
+    ViT_embedding_dim:
+      name: 'ViT_embedding_dim'
+      type: categorical
+      location: ['model','TransRP','vit_dim']
+      options: [768]
+    ViT_depth:
+      name: 'ViT_depth'
+      type: categorical
+      location: ['model','TransRP','vit_depth']
+      options: [8]
+    vit_heads:
+      name: 'vit_heads'
+      type: categorical
+      location: ['model','TransRP','vit_heads']
+      options: [16]
+    vit_mlp_dim:
+      name: 'vit_mlp_dim'
+      type: categorical
+      location: ['model','TransRP','vit_mlp_dim']
+      options: [512]
+  derived:
+    n_linear_layers:
+      linear_units:
+        type: 'categorical'
+        name: 'linear_units'
+        location: ['model','output_head','linear_units']
+        options: [128]
+        log: False
+    n_clinical_layers:
+      clinical_variables_linear_units:
+        type: 'categorical'
+        name: 'clinical_variables_linear_units'
+        location: ['model','output_head','clinical_variables_linear_units']
+        options: [4]
+        log: False
+
+   # loss_lamb:
+   #   name: Loss_Lamb
+   #   type: 'float'
+   #   location: ['training','loss','lamb']
+   #   min: 0.1
+   #   max: 3.0
+   # loss_margin:
+   #   name: Loss_Margin
+   #   type: 'float'
+   #   location: ['training','loss','margin']
+   #   min: 0.1
+   #   max: 3.0
+   # loss_gamma:
+   #   name: loss_gamma
+   #   type: 'float'
+   #   location: ['training','loss','gamma']
+   #   min: 0.1
+   #   max: 3.0
+    
+   # batch_size:
+   #   name: batch_size
+   #   type: 'categorical'
+   #   location: ["training","batch_size"]
+   #   options: [16]
+
+   # augmentation_noise_std:
+   #   name: augmentation_strength
+   #   type: 'float'
+   #   location: ['data','augmentation',"list","noise","std"]
+   #   min: 0
+   #   max: 0.6
+      
+        
+      

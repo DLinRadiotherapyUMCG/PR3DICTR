@@ -9,16 +9,21 @@ general:
   use_test_set: False
 
 columns:
-  labels: ['LR']
+  labels: ['OS']
   labels_types: ["Event"]
-  clinical_features: ["Gender","Age","Proton","Chemo",]
+  clinical_features: ["Gender", "Age", "Chemo", "Immuno", "Pulmonaire_Comorb",
+                      "T_Stage_T2","T_Stage_T3","T_Stage_T4",	
+                      "N_Stage_N1", "N_Stage_N2","N_Stage_N3",	
+                      "PerformanceScore_WHO_sc_1","PerformanceScore_WHO_sc_2","PerformanceScore_WHO_sc_3",	
+                      "SmokingCat_Former smoker < 3 months",	"SmokingCat_Former smoker >= 3 months",	"SmokingCat_Never",	
+                      "Morphology_Group_Large cell carcinoma", "Morphology_Group_Neuroendocrine carcinoma", "Morphology_Group_NSCLC NOS",	
+                      "Morphology_Group_Other / unspecified",	"Morphology_Group_Squamous cell carcinoma"
+                      ]
 
 paths:
   csv: "/scratch/hb-LungModeling/Data/DLPOS/clinicalData/Version3/" #"/scratch/hb-LungModeling/Data/DLPOS/clinicalData/Version3/"
   images: "/scratch/hb-LungModeling/Data/DLPOS/PET_Projects_Imaging_v2_SameSize/"  
-  results: "/scratch/hb-LungModeling/Results/Daniel_test_folder/" #"/scratch/hb-LungModeling/Results/OS_DL/"
-
-
+  results: "/scratch/hb-LungModeling/Results/OS_DL_HP_tuning/" #"/scratch/hb-LungModeling/Results/OS_DL/"
 
 model:
   model_name: "TransRP" #"dcnn_pooling"
@@ -66,7 +71,7 @@ model:
 
 
 data:
-  dataset_csv: 'DL_Dataset_OS_V4.csv' #'DL_Dataset_SmallSimple.csv'
+  dataset_csv: 'DL_Dataset_OS_V7.csv' #'DL_Dataset_SmallSimple.csv'
   image_keys: ["PlanCT", "PET", "rtdose", "segmentation_map"] # "pCT.nii.gz"   ,"rtdose"]
   event_endpoint_time_unit: "years"
 
@@ -95,9 +100,10 @@ data:
       b_min: 0
       b_max: 1
       clip: true
+      legend_title: 'Gy'  
     PET:             # example of how to scale a PET image
       a_min: 0
-      a_max: 50      # SUV units
+      a_max: 40      # SUV units #was 90? 
       b_min: 0
       b_max: 1
       clip: true
@@ -144,7 +150,7 @@ data:
 
 
 training:
-  max_epochs: 2
+  max_epochs: 200
   batch_size: 4
   validation_interval: 1
   patience: 10
@@ -154,7 +160,7 @@ training:
   optimizer:
     name: "Adam"
     learning_rate: 0.001
-    weight_decay: 0.0
+    weight_decay: 0.00000000000000001
     momentum: 0.0
 
   loss:
@@ -237,13 +243,14 @@ hyperparam_tuning:
       name: "Optimizer" 
       type: 'categorical'
       location: ["training",'optimizer','name']
-      options: ['Adam','AdamW','AdaBound','SGD']
+      options: ['Adam','AdamW','SGD']
     learning_rate: 
       name: 'Learning_rate'
       type: 'float'
       location: ['training','optimizer','learning_rate']
-      min: 0.0000005
-      max: 0.05
+      min: 0.000001
+      max: 0.01
+      log: True
 
   derived:
     n_linear_layers:
@@ -267,9 +274,9 @@ saving:
   config: True               # whether to save the config as a .yaml fule
   best_model: True           # whether to save the model weights on each fold
   plot_training_slices:      # plotting the model inputs on certain batches
-    isEnabled: True          # enable/disable these plots
+    isEnabled: False          # enable/disable these plots
     folder_name: 'figures'   # folder name to save the .png files into
-    every_n_epochs: 1       # make a plot of the first batch every N epochs
+    every_n_epochs: 100      # make a plot of the first batch every N epochs
     n_patients_per_epoch: 1  # how many patients to plot from a batch
     n_slices_per_patient: 8  # how many slices to plot per patient
     layer_plotting_order: ["PlanCT", "PET", "rtdose", "segmentation_map"] # the order in which to plot the layers

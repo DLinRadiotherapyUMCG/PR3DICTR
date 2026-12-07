@@ -1,11 +1,13 @@
 #!/bin/bash
 
-#SBATCH --job-name=HP_TransRP_Run1
-#SBATCH --output=HP_TransRP_Run1.log
-#SBATCH --time=00:45:00
+#SBATCH --job-name=HP_TransRP_OS_Run1_job2
+#SBATCH --output=HP_TransRP_OS_Run1_job2.log
+#SBATCH --time=3-00:00:00
 #SBATCH --nodes=1
-#SBATCH --gres=gpu:1
+#SBATCH --partition=gpu
+#SBATCH --gpus-per-node=a100:1
 #SBATCH --mem=120G
+
 
 module load Python/3.9.6-GCCcore-11.2.0
 source /scratch/hb-LungModeling/Python_Environments/DL_ModellingV2/bin/activate
@@ -14,4 +16,4 @@ source /scratch/hb-LungModeling/Python_Environments/DL_ModellingV2/bin/activate
 
 
 ## Python script to run
-python -u ./DL_POS_HP_tuning.py -p "HP_DenseNet_Run1" 
+python -u ./DL_POS_HP_tuning.py -p "HP_TransRP_Run1" 

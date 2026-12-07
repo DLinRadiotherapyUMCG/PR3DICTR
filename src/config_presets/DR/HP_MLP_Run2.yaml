@@ -1,0 +1,45 @@
+general:
+  experiment_name: "DL_PDR_MLP_Run4" # 'DL-PLR-A1_ResNet-Run1_test'
+  testMode: False
+
+
+columns:
+  labels: ['DR']
+  clinical_features: ["Morphology_Group_Large cell carcinoma", 
+  "Morphology_Group_Neuroendocrine carcinoma",
+  "Morphology_Group_NSCLC NOS",
+  "Morphology_Group_Other / unspecified",
+  "Morphology_Group_Squamous cell carcinoma",
+  "ITV_V45",
+  "LungsMinusGTV_V45",
+  "ITV_V20"
+  ]
+
+model:
+  model_name: "resnet"
+
+paths:
+  results: "/scratch/hb-LungModeling/Results/DR_DL_HP_tuning_4/"
+
+
+data:
+  image_keys: [] # NO IMAGES --> MLP
+
+hyperparam_tuning:
+  WandB:
+    isEnabled: True
+    API_Key: "c7f0f65fac8b7178ad7c5859ba6114775b16e694" # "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" #"wandb_v1_ZngNXgnWc0ttSWH2LMR7mUeUEKM" #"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" # Luis -  # "7ed1cc01e74dab3990ca774ff0461cdcd3ea5c1c" Roberts 
+  optuna:
+    isEnabled: True                    # perform hyperparameter tuning
+    objectives: ["val_mean_Event_C-index"]       # which metrics to optimise on (can be multi-objective)
+    objective_direction: ["maximize"]  # direction to optimise each metric in. must be the same length (and order) as objectives
+    n_trials: 200                      # number of trials to perform
+    n_startup_trials: 30               # number of random trials to perform at the start of the optuna experiment
+    kill_trial_threshold: 0.0          # kill a trial (after pruner_n_warmup_folds folds) if the mean metric value is below this threshold
+    pruner_n_warmup_folds: 3
+    set_new_seeds: True                # whether to set new seeds for each trial
+  # ----  Custom Params -------
+  # Location:= path variabele in config
+  # hyperparams:
+  #   None
+      

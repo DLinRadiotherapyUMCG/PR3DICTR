@@ -1,9 +1,10 @@
 general:
-  experiment_name: "DL_PLR_DenseNet_Run8" # 'DL-PLR-A1_DenseNet-Run1_test'
+  experiment_name: "DL_POS_DenseNet_Run1" # 'DL-PLR-A1_DenseNet-Run1_test'
   testMode: False
 
 model:
   model_name: "densenet"
+
 
 hyperparam_tuning:
   WandB:

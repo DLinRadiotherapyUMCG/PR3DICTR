@@ -22,12 +22,22 @@ def load_config(name, pathGiven = "") -> dict:
     if not name.endswith('.yaml'):
         name += '.yaml'
     
+    
+
     if pathGiven == "":
         config_path = os.path.join("src", "config_presets", name) 
     else:
         config_path = os.path.join(pathGiven, "src", "config_presets", name) 
 
-    print(config_path)
+    print(config_path,os.path.exists(config_path))
+    if not(os.path.exists(config_path)):
+        
+        base_dir  = "/scratch/hb-LungModeling/CodeDLPOS_v4/PR3DICTR"
+
+        config_path = os.path.join(base_dir, "src", "config_presets", name)
+        
+        print("Adjusted",config_path)
+
 
     # Check if the config file exists
     if not os.path.exists(config_path):

@@ -1,5 +1,5 @@
 general:
-  experiment_name: "DL_PLR_TransRP_Run4" # 'DL-PLR-A1_TransRP-Run1_test'
+  experiment_name: "DL_PLR_TransRP_Run1" # 'DL-PLR-A1_TransRP-Run1_test'
   testMode: False
 
 model:
