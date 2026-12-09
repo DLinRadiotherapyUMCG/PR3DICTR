@@ -34,6 +34,7 @@ def validate(config : dict, model, loss_function, val_loader, metric_handler):
     patientIDs_list = []
     preds_dict = dict.fromkeys(labels, [])
     labels_dict = dict.fromkeys(labels, [])
+    all_outputs = dict.fromkeys(labels, [])
     all_targets = torch.tensor([], device=DEVICE, dtype=torch.float32)  # also save all of the targets in a single tensor (to calculate the loss at the end)
     
     
@@ -45,13 +46,17 @@ def validate(config : dict, model, loss_function, val_loader, metric_handler):
             outputs = model(x=inputs, features=clinical_features)
             
             # collect all predictions and labels for each label type
+            for label in labels:
+                all_outputs[label].append(outputs[label].detach())
             preds_dict, labels_dict = collect_all_preds_and_labels(labels, label_types, preds_dict, labels_dict, targets, outputs)
 
             all_targets = torch.cat([all_targets, targets.detach()], dim=0) if len(all_targets) > 0 else targets.detach()
             patientIDs_list += list(batch['patient_id'])
 
     # for validation, we can calculate the loss just once at the end (instead of for each batch)
-    avg_loss, total_loss_dict = loss_function(preds_dict, all_targets)
+    for label in labels:
+        all_outputs[label] = torch.cat(all_outputs[label], dim=0)
+    avg_loss, total_loss_dict = loss_function(all_outputs, all_targets)
     # convert the losses from tensors to floats
     avg_loss = avg_loss.item()
     for label in labels:

@@ -1,0 +1,10 @@
+general:
+  experiment_name: "DL_PRR_Daniel" # 'DL-PLR-A1_ResNet-Run1_test'
+  testMode: False
+
+columns:
+  labels: ['RR']
+  clinical_features: ["N_Stage_N1", "N_Stage_N2","N_Stage_N3",	
+                      "Morphology_Group_Large cell carcinoma", "Morphology_Group_Neuroendocrine carcinoma", "Morphology_Group_NSCLC NOS",	
+                      "Morphology_Group_Other / unspecified",	"Morphology_Group_Squamous cell carcinoma"	]
+

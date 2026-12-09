@@ -1,0 +1,8 @@
+general:
+  experiment_name: "DL_POS_Daniel" # 'DL-PLR-A1_ResNet-Run1_test'
+  testMode: False
+
+columns:
+  labels: ['OS']
+  clinical_features: ["Age", 
+                      "PerformanceScore_WHO_sc_1","PerformanceScore_WHO_sc_2","PerformanceScore_WHO_sc_3",	]

@@ -1,0 +1,9 @@
+general:
+  experiment_name: "DL_PDR_Daniel" 
+  testMode: False
+
+columns:
+  labels: ['DR']
+  clinical_features: ["Morphology_Group_Large cell carcinoma", "Morphology_Group_Neuroendocrine carcinoma", "Morphology_Group_NSCLC NOS",	
+                      "Morphology_Group_Other / unspecified",	"Morphology_Group_Squamous cell carcinoma"	]
+
