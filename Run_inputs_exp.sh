@@ -6,7 +6,7 @@
 #SBATCH --nodes=1
 #SBATCH --partition=gpu
 #SBATCH --gpus-per-node=a100:1
-#SBATCH --mem=80G
+#SBATCH --mem=120G
 
 
 module load Python/3.9.6-GCCcore-11.2.0

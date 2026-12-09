@@ -77,11 +77,11 @@ if __name__ == '__main__':
     ########################################
     
     # TEST MODE
-    config['general']['testMode'] = True
-    config['data']['n_patients_total'] = 200 # enable test mode to run the script on a small subset of the data for testing purposes
-    config['data']['kFolds']['n_iterations'] = 1
-    config['training']['max_epochs'] = 1
-    config['training']['max_epochs'] = 1
+    # config['general']['testMode'] = True
+    # config['data']['n_patients_total'] = 200 # enable test mode to run the script on a small subset of the data for testing purposes
+    # config['data']['kFolds']['n_iterations'] = 1
+    # config['training']['max_epochs'] = 1
+    # config['training']['max_epochs'] = 1
 
     ########################################
 
