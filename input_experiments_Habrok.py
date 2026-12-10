@@ -68,8 +68,8 @@ if __name__ == '__main__':
     config = merge_DL_POS_configs(model_specific_config_path=path_to_config)
 
 
-    config['hyperparam_tuning']['optuna']['isEnabled'] = True # disable hyperparameter tuning for this run
-    config['hyperparam_tuning']['WandB']['isEnabled'] = False # disable hyperparameter tuning for this run
+    config['hyperparam_tuning']['optuna']['isEnabled'] = False # disable hyperparameter tuning for this run
+    config['hyperparam_tuning']['WandB']['isEnabled'] = True # disable hyperparameter tuning for this run
 
     endpoint_name = config['columns']['labels'][0] # get the endpoint name from the config
 
